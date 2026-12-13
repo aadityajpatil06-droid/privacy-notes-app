@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteVault — Private Notes</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+  <!-- Google Fonts — crossorigin required for preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Feather Icons (MIT License, loaded from CDN) -->
+  <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar__brand">
+      <div class="brand-icon">
+        <i data-feather="shield"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">NoteVault</span>
+        <span class="brand-tagline">Private &amp; Secure</span>
+      </div>
+    </div>
+
+    <!-- New Note Button -->
+    <button class="btn btn--primary btn--full" id="newNoteBtn">
+      <i data-feather="plus"></i>
+      New Note
+    </button>
+
+    <!-- Navigation -->
+    <nav class="sidebar__nav" aria-label="Note filters">
+      <span class="nav-label">Menu</span>
+      <ul class="nav-list" role="list">
+        <li>
+          <a href="#" class="nav-item active" data-filter="all" aria-current="page">
+            <i data-feather="file-text"></i>
+            <span>All Notes</span>
+            <span class="nav-badge" id="badge-all" aria-label="All notes count">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-filter="pinned">
+            <i data-feather="bookmark"></i>
+            <span>Pinned</span>
+            <span class="nav-badge" id="badge-pinned" aria-label="Pinned notes count">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-filter="archived">
+            <i data-feather="archive"></i>
+            <span>Archived</span>
+            <span class="nav-badge" id="badge-archived" aria-label="Archived notes count">0</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Storage Info -->
+    <div class="sidebar__storage">
+      <div class="storage-header">
+        <i data-feather="hard-drive"></i>
+        <span>Local Storage</span>
+      </div>
+      <div class="storage-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="storageBar">
+        <div class="storage-fill" id="storageFill" style="width: 0%"></div>
+      </div>
+      <span class="storage-info" id="storageInfo">0 notes stored locally</span>
+    </div>
+
+    <!-- Privacy Badge -->
+    <div class="sidebar__privacy">
+      <i data-feather="lock"></i>
+      <span>Your data never leaves your device</span>
+    </div>
+
+  </aside>
+
+  <!-- ═══════════════════════════════════════════
+       MOBILE OVERLAY (closes sidebar)
+  ════════════════════════════════════════════ -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+
+      <!-- Hamburger (mobile only) -->
+      <button class="topbar__hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" aria-expanded="false">
+        <i data-feather="menu"></i>
+      </button>
+
+      <!-- Search -->
+      <div class="topbar__search" role="search">
+        <i data-feather="search" class="search-icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search notes…"
+          autocomplete="off"
+          aria-label="Search notes"
+        />
+        <button class="search-clear hidden" id="searchClear" aria-label="Clear search">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <!-- Right actions -->
+      <div class="topbar__actions">
+        <button class="icon-btn active" id="gridViewBtn" title="Grid view" aria-pressed="true">
+          <i data-feather="grid"></i>
+        </button>
+        <button class="icon-btn" id="listViewBtn" title="List view" aria-pressed="false">
+          <i data-feather="list"></i>
+        </button>
+        <select class="sort-select" id="sortSelect" title="Sort notes" aria-label="Sort notes">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+      </div>
+
+    </header>
+
+    <!-- Page heading -->
+    <section class="content">
+      <div class="content__header">
+        <div>
+          <h1 class="content__title" id="pageTitle">All Notes</h1>
+          <p class="content__subtitle" id="pageSubtitle">All your thoughts, in one place.</p>
+        </div>
+        <button class="btn btn--primary btn--sm" id="newNoteBtnTop">
+          <i data-feather="plus"></i>
+          New Note
+        </button>
+      </div>
+
+      <!-- Notes Grid -->
+      <div class="notes-grid" id="notesGrid" role="list" aria-label="Notes"></div>
+
+      <!-- Empty State — no notes at all -->
+      <div class="empty-state hidden" id="emptyState" aria-live="polite">
+        <div class="empty-state__icon">
+          <i data-feather="file-text"></i>
+        </div>
+        <h2 class="empty-state__title">No notes here yet</h2>
+        <p class="empty-state__desc">Hit the <strong>+ New Note</strong> button to get started.</p>
+        <button class="btn btn--primary" id="emptyNewNoteBtn">
+          <i data-feather="plus"></i>
+          Create your first note
+        </button>
+      </div>
+
+      <!-- Empty State — search returned nothing -->
+      <div class="empty-state hidden" id="searchEmptyState" aria-live="polite">
+        <div class="empty-state__icon">
+          <i data-feather="search"></i>
+        </div>
+        <h2 class="empty-state__title">No results found</h2>
+        <p class="empty-state__desc" id="searchEmptyDesc">Try different keywords or clear the search.</p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       NOTE EDITOR MODAL
+  ════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+
+      <!-- Modal Header -->
+      <div class="modal__header">
+        <div class="modal__title-row">
+          <input
+            type="text"
+            id="noteTitle"
+            class="modal__title-input"
+            placeholder="Note title…"
+            maxlength="120"
+            aria-label="Note title"
+          />
+          <button class="icon-btn" id="modalClose" aria-label="Close editor">
+            <i data-feather="x"></i>
+          </button>
+        </div>
+
+        <!-- Color picker + timestamp row -->
+        <div class="modal__meta">
+          <div class="color-picker" id="colorPicker" role="group" aria-label="Note colour">
+            <span class="color-dot active" data-color="default" style="background:#ffffff" title="Default" role="radio" aria-checked="true" tabindex="0"></span>
+            <span class="color-dot" data-color="yellow"  style="background:#fef9c3" title="Yellow"  role="radio" aria-checked="false" tabindex="0"></span>
+            <span class="color-dot" data-color="blue"    style="background:#dbeafe" title="Blue"    role="radio" aria-checked="false" tabindex="0"></span>
+            <span class="color-dot" data-color="green"   style="background:#dcfce7" title="Green"   role="radio" aria-checked="false" tabindex="0"></span>
+            <span class="color-dot" data-color="pink"    style="background:#fce7f3" title="Pink"    role="radio" aria-checked="false" tabindex="0"></span>
+            <span class="color-dot" data-color="purple"  style="background:#ede9fe" title="Purple"  role="radio" aria-checked="false" tabindex="0"></span>
+          </div>
+          <span class="modal__timestamp" id="modalTimestamp" aria-live="polite"></span>
+        </div>
+
+        <!-- Encryption status banner -->
+        <div class="encrypt-banner hidden" id="encryptBanner" role="status">
+          <i data-feather="shield"></i>
+          <span id="encryptBannerText">This note will be encrypted with AES-256-GCM</span>
+          <button class="encrypt-remove-btn" id="encryptRemoveBtn" title="Remove encryption" aria-label="Remove encryption">
+            <i data-feather="x"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal__body">
+        <textarea
+          id="noteContent"
+          class="modal__content"
+          placeholder="Start writing your note…"
+          aria-label="Note content"
+          spellcheck="true"
+        ></textarea>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal__footer">
+        <div class="modal__footer-left">
+          <button class="icon-btn tooltip-btn" id="togglePinBtn" title="Pin note" aria-pressed="false">
+            <i data-feather="bookmark"></i>
+            <span class="btn-label">Pin</span>
+          </button>
+          <button class="icon-btn tooltip-btn" id="toggleArchiveBtn" title="Archive note" aria-pressed="false">
+            <i data-feather="archive"></i>
+            <span class="btn-label">Archive</span>
+          </button>
+          <button class="icon-btn tooltip-btn" id="toggleEncryptBtn" title="Lock note with a password" aria-pressed="false">
+            <i data-feather="lock"></i>
+            <span class="btn-label">Lock</span>
+          </button>
+        </div>
+        <div class="modal__footer-right">
+          <button class="btn btn--ghost hidden" id="deleteNoteBtn">
+            <i data-feather="trash-2"></i>
+            Delete
+          </button>
+          <button class="btn btn--primary" id="saveNoteBtn">
+            <i data-feather="save"></i>
+            Save Note
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       CONFIRM DELETE DIALOG
+  ════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="confirmBackdrop">
+    <div class="modal modal--sm" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal__header">
+        <h3 class="confirm-title" id="confirmTitle">Delete this note?</h3>
+      </div>
+      <div class="modal__body">
+        <p class="confirm-text">This action cannot be undone. The note will be permanently removed from your device.</p>
+      </div>
+      <div class="modal__footer">
+        <div class="modal__footer-right">
+          <button class="btn btn--ghost" id="confirmCancel">Cancel</button>
+          <button class="btn btn--danger" id="confirmDelete">
+            <i data-feather="trash-2"></i>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SET PASSWORD MODAL
+  ════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="setPasswordBackdrop">
+    <div class="modal modal--sm" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
+      <div class="modal__header">
+        <div class="modal__title-row">
+          <h3 class="confirm-title" id="setPasswordTitle">
+            <i data-feather="lock" class="inline-icon"></i>
+            Lock Note with Password
+          </h3>
+          <button class="icon-btn" id="setPasswordClose" aria-label="Close">
+            <i data-feather="x"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal__body">
+        <p class="confirm-text modal-desc">
+          Your note's content will be encrypted with <strong>AES-256-GCM</strong>.
+          The title stays visible. The password is <strong>never stored</strong> — if you forget it, the note cannot be recovered.
+        </p>
+        <div class="password-field">
+          <label class="password-label" for="newPassword">Create Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="newPassword" class="password-input" placeholder="Enter a strong password…" autocomplete="new-password" />
+            <button class="password-eye" id="toggleNewPwd" type="button" aria-label="Show or hide password">
+              <i data-feather="eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="password-field">
+          <label class="password-label" for="confirmPassword">Confirm Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="confirmPassword" class="password-input" placeholder="Repeat the password…" autocomplete="new-password" />
+            <button class="password-eye" id="toggleConfirmPwd" type="button" aria-label="Show or hide confirm password">
+              <i data-feather="eye"></i>
+            </button>
+          </div>
+        </div>
+        <p class="password-error hidden" id="setPasswordError" role="alert"></p>
+      </div>
+      <div class="modal__footer">
+        <div class="modal__footer-right">
+          <button class="btn btn--ghost" id="setPasswordCancel">Cancel</button>
+          <button class="btn btn--primary" id="setPasswordConfirm">
+            <i data-feather="lock"></i>
+            Encrypt &amp; Lock
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       UNLOCK MODAL
+  ════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="unlockBackdrop">
+    <div class="modal modal--sm" id="unlockModal" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+      <div class="modal__header">
+        <div class="modal__title-row">
+          <h3 class="confirm-title" id="unlockTitle">
+            <i data-feather="unlock" class="inline-icon"></i>
+            Unlock Note
+          </h3>
+          <button class="icon-btn" id="unlockClose" aria-label="Close">
+            <i data-feather="x"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal__body">
+        <p class="confirm-text modal-desc">
+          Enter the password to decrypt "<strong id="unlockNoteTitle"></strong>".
+        </p>
+        <div class="password-field">
+          <label class="password-label" for="unlockPassword">Password</label>
+          <div class="password-input-wrap" id="unlockPasswordWrap">
+            <input type="password" id="unlockPassword" class="password-input" placeholder="Your note password…" autocomplete="current-password" />
+            <button class="password-eye" id="toggleUnlockPwd" type="button" aria-label="Show or hide password">
+              <i data-feather="eye"></i>
+            </button>
+          </div>
+        </div>
+        <p class="password-error hidden" id="unlockError" role="alert"></p>
+        <div class="decrypt-spinner hidden" id="decryptSpinner" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Decrypting… this may take a moment.</span>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <div class="modal__footer-right">
+          <button class="btn btn--ghost" id="unlockCancel">Cancel</button>
+          <button class="btn btn--primary" id="unlockConfirm">
+            <i data-feather="unlock"></i>
+            Unlock
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       TOAST NOTIFICATION
+  ════════════════════════════════════════════ -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <i data-feather="check-circle" class="toast__icon"></i>
+    <span class="toast__msg" id="toastMsg"></span>
+  </div>
+
+  <!-- Scripts — order matters: storage → crypto → notes → ui → app -->
+  <script src="js/storage.js"></script>
+  <script src="js/crypto.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
